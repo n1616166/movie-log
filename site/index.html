@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https://d2ueuvlup6lbue.cloudfront.net; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-title" content="映画ログ">
+<title>映画ログ</title>
+<style>
+/* VOICE  静かな個人の記録帳。Filmarksの隣に置いて違和感がない
+   IDEA   Filmarksの「観た映画」に、自分だけが読める裏面を付ける
+   PICTURE ポスターそのもの。飾りは描かない
+   COLOUR 黒ヘッダー / 白〜#fafafa / #00c4a5 / 星 #ffd400 / 文字 #282828。TYPE Appleのシステムフォント
+   LAYOUT 1列のリスト。タップで下から記入シート */
+:root{color-scheme:light;--green:#00c4a5;--deep:#007a67;--star:#ffd400;--ink:#282828;--sub:#6b6b6b;--line:#e6e6e6;--bg:#fafafa}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text","Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+button,input,textarea,select{font:inherit;color:inherit}
+*{-webkit-tap-highlight-color:transparent}button{cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:manipulation;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:680px;margin:0 auto;padding-inline:16px}
+header{background:#000;color:#fff;position:sticky;top:0;z-index:2;padding-top:env(safe-area-inset-top)}
+header .wrap{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-block:18px}
+h1{font-size:24px;line-height:1.2;margin:0;font-weight:700}
+#stats{font-size:14px;color:#d0d0d0;white-space:nowrap}
+.tools{background:#fff;border-bottom:1px solid var(--line)}
+.tools .wrap{display:flex;flex-wrap:wrap;gap:8px;padding-block:12px}
+.tools input,.tools select{height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px}
+.tools input{flex:1 1 260px}.tools select{flex:1 0 auto}
+#todo{height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+#todo[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#00332b;font-weight:600}
+#notice{margin:12px 0 0;padding:12px 14px;border-radius:10px;background:#fff6c9;font-size:14px}
+ul{list-style:none;margin:0;padding:12px 0 8px;display:grid;gap:10px}
+.card{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;width:100%;text-align:left;background:#fff;border-radius:12px;padding:12px;box-shadow:0 1px 3px #0000001a}
+.card:active{background:#f3f3f3}
+.poster{width:84px;aspect-ratio:5/7;border-radius:6px;object-fit:cover;background:#ddd;display:block}
+.t{font-size:17px;font-weight:700;line-height:1.35;display:block;overflow-wrap:anywhere}
+.y{font-weight:400;font-size:14px;color:var(--sub);white-space:nowrap}
+.stars{display:flex;align-items:center;gap:6px;margin:4px 0;font-weight:700}
+.bar{position:relative;display:inline-block;font-size:17px;line-height:1;letter-spacing:1px;color:#dcdcdc;white-space:nowrap}
+.bar i{position:absolute;inset:0 auto 0 0;overflow:hidden;color:var(--star);font-style:normal}
+.meta{display:block;font-size:14px;color:var(--sub)}
+.ex{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:15px;margin-top:4px;white-space:pre-line;overflow-wrap:anywhere}
+.add{color:var(--deep);font-weight:600;font-size:15px;display:block;margin-top:4px}
+#empty{text-align:center;color:var(--sub);padding:48px 0}
+footer{font-size:13px;color:var(--sub);padding-block:8px calc(32px + env(safe-area-inset-bottom))}.bk{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}.bk button{min-height:44px;padding:0 16px;border-radius:10px;background:#fff;border:1px solid #cfcfcf;color:var(--ink);font-size:15px}footer p{margin:6px 0}
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:680px;max-height:calc(100dvh - env(safe-area-inset-top) - 24px);border-radius:16px 16px 0 0;background:#fff;color:var(--ink);overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:#0009}
+dialog[open]{animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+@media(prefers-reduced-motion:reduce){dialog[open]{animation:none}}
+@media(min-width:720px){dialog{margin:auto;border-radius:16px}}
+.top{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;background:#fff;border-bottom:1px solid var(--line);padding:6px 16px}
+.top button{height:44px;padding:0 4px}
+#save{color:var(--deep);font-weight:700}
+#save:disabled{color:#767676}
+.body{padding:16px 16px calc(32px + env(safe-area-inset-bottom));display:grid;gap:18px}
+.film{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;align-items:center}
+h2{font-size:20px;line-height:1.35;margin:0;overflow-wrap:anywhere}
+label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+.body input,textarea{width:100%;border:1px solid #cfcfcf;border-radius:10px;background:#fff;padding:10px 12px;min-height:46px;-webkit-appearance:none;appearance:none}
+textarea{min-height:200px;resize:vertical;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chips:empty{display:none}
+.chips button{min-height:44px;padding:0 14px;border-radius:22px;background:#e3f8f4;color:#005c4e;font-size:14px}
+#msg{margin:0;font-size:14px;color:#a3201a}
+#msg:empty{display:none}
+#ask{background:#fff6c9;padding:12px 16px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;font-size:15px}
+#ask button{min-height:44px;font-weight:600;text-decoration:underline}
+a{color:var(--deep)}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>映画ログ</h1><span id="stats"></span></div></header>
+<div class="tools"><div class="wrap">
+  <input id="q" type="search" placeholder="作品名・感想・映画館で検索" aria-label="検索">
+  <select id="sort" aria-label="並び順"><option value="new">Filmarks順</option><option value="date">観た日順</option><option value="score">評価順</option></select>
+  <button id="todo" aria-pressed="false">感想まだ</button>
+</div></div>
+<main class="wrap">
+  <p id="notice" role="status" hidden></p>
+  <ul id="list"></ul>
+  <p id="empty" hidden></p>
+</main>
+<footer class="wrap">
+  <p>感想・観た日・映画館は、このスマホの中だけに保存されます。アイコンを削除したり機種変更したりする前に、書き出してください。</p>
+  <div class="bk"><button type="button" id="exp">感想を書き出す</button><button type="button" id="imp">書き出しから復元</button><input type="file" id="file" accept=".json,application/json" hidden></div>
+  <p id="bk" role="status"></p><p id="synced"></p>
+</footer>
+
+<dialog id="dlg" aria-labelledby="dt">
+  <form id="form">
+    <div class="top"><button type="button" id="cancel">閉じる</button><button id="save">保存</button></div>
+    <div id="ask" hidden><span>保存していない変更があります</span><button type="button" id="discard">破棄して閉じる</button><button type="button" id="keep">編集に戻る</button></div>
+    <div class="body">
+      <div class="film"><img class="poster" id="dp" alt=""><div><h2 id="dt"></h2><div class="stars" id="ds"></div><a id="dl" target="_blank" rel="noopener">Filmarksで開く</a></div></div>
+      <div><label for="text">感想（自分だけが見られます）</label><textarea id="text" maxlength="50000"></textarea></div>
+      <div><label for="date">観た日</label><input id="date" type="date"></div>
+      <div><label for="theater">映画館</label><input id="theater" maxlength="100" autocomplete="off"><div class="chips" id="chips"></div></div>
+      <p id="msg" role="alert"></p>
+    </div>
+  </form>
+</dialog>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+let movies = [], notes = new Map(), cur = null, busy = false, loaded = false, moviesOk = false;
+
+const notice = t => { $('notice').textContent = t || ''; $('notice').hidden = !t; };
+const stars = (box, score) => {
+  box.replaceChildren();
+  if (score == null) { box.append(el('span', 'meta', 'Filmarksの評価なし')); return; }
+  const b = el('span', 'bar', '★★★★★'), i = el('i', '', '★★★★★');
+  i.style.width = score / 5 * 100 + '%'; b.setAttribute('aria-hidden', 'true'); b.append(i);
+  box.append(b, el('span', '', score.toFixed(1)));
+};
+const poster = (img, m) => { img.alt = ''; img.loading = 'lazy'; if (/^https:\/\/d2ueuvlup6lbue\.cloudfront\.net\//.test(m.poster || '')) img.src = m.poster; else img.removeAttribute('src'); };
+const day = d => /^\d{4}-\d\d-\d\d$/.test(d || '') ? d.split('-').map(Number).join('/') : '';
+// Filmarks側で消えた作品も、感想が残っていれば表示する
+const all = () => {
+  const ids = new Set(movies.map(m => m.id));
+  const rest = moviesOk ? [...notes].filter(([id]) => !ids.has(id)).map(([id, n]) => ({ id, title: n.title || '(作品名なし)', year: n.year || '', score: null })) : [];
+  return [...movies, ...rest];
+};
+
+// 感想の保存先はこの端末のlocalStorageだけ。外部への送信はしない
+const KEY = 'movielog.notes.v1', BK = 'movielog.backup.v1';
+const clean = o => {
+  if (!o || typeof o !== 'object' || Array.isArray(o)) throw new Error('format');
+  return new Map(Object.entries(o).filter(([id, n]) => /^\d+$/.test(id) && n && typeof n === 'object')
+    .map(([id, n]) => [id, Object.fromEntries(['text', 'date', 'theater', 'title', 'year', 'updatedAt'].map(k => [k, typeof n[k] === 'string' ? n[k] : '']))]));
+};
+const read = () => clean(JSON.parse(localStorage.getItem(KEY) || '{}'));
+const put = next => { localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(next))); notes = next; };
+function backupInfo() {
+  let at = ''; try { at = localStorage.getItem(BK) || ''; } catch {}
+  const n = [...notes.values()].filter(x => x.updatedAt > at).length;
+  $('bk').textContent = (at ? '前回の書き出し: ' + new Date(at).toLocaleDateString('ja-JP') : 'まだ書き出していません') + (n ? '（未書き出し ' + n + '本）' : '');
+}
+$('exp').onclick = async () => {
+  if (!notes.size) { $('bk').textContent = '書き出す感想がまだありません。'; return; }
+  const at = new Date().toISOString(), name = 'movie-log-' + at.slice(0, 10) + '.json';
+  const f = new File([JSON.stringify({ app: 'movie-log', at, notes: Object.fromEntries(notes) }, null, 1)], name, { type: 'application/json' });
+  try {
+    if (navigator.canShare?.({ files: [f] })) await navigator.share({ files: [f] });
+    else { const a = el('a'); a.href = URL.createObjectURL(f); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
+    localStorage.setItem(BK, at); backupInfo();
+  } catch (e) { if (e?.name !== 'AbortError') $('bk').textContent = '書き出せませんでした（' + (e?.name || '不明なエラー') + '）。'; }
+};
+$('imp').onclick = () => $('file').click();
+$('file').onchange = async () => {
+  const f = $('file').files[0]; $('file').value = ''; if (!f || !loaded) return;
+  try {
+    const d = JSON.parse(await f.text()); if (d?.app !== 'movie-log') throw new Error('format');
+    const next = new Map(notes); let n = 0;   // 同じ作品は新しいほうを残す
+    for (const [id, x] of clean(d.notes)) if (!next.has(id) || x.updatedAt > next.get(id).updatedAt) { next.set(id, x); n++; }
+    put(next); render(); $('bk').textContent = n ? n + '本の感想を復元しました。' : '新しい感想はありませんでした。';
+  } catch { $('bk').textContent = '復元できませんでした。映画ログから書き出したファイルを選んでください。今の感想は変わっていません。'; }
+};
+
+function render() {
+  const q = $('q').value.trim().toLowerCase(), todo = $('todo').getAttribute('aria-pressed') === 'true', sort = $('sort').value;
+  let rows = all().filter(m => {
+    const n = notes.get(m.id) || {};
+    return (!todo || !n.text) && (!q || [m.title, n.text, n.theater].join('\n').toLowerCase().includes(q));
+  });
+  const date = m => notes.get(m.id)?.date || '';
+  if (sort === 'score') rows.sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
+  if (sort === 'date') rows.sort((a, b) => date(b).localeCompare(date(a)));
+  $('list').replaceChildren(...rows.map(m => {
+    const n = notes.get(m.id) || {}, li = el('li'), b = el('button', 'card'), img = el('img', 'poster'), r = el('span'), s = el('span', 'stars');
+    b.type = 'button'; poster(img, m); stars(s, m.score);
+    const t = el('span', 't', m.title + ' '); if (m.year) t.append(el('span', 'y', m.year));
+    r.append(t, s);
+    const meta = [day(n.date), n.theater].filter(Boolean).join('・');
+    if (meta) r.append(el('span', 'meta', meta));
+    if (n.text) r.append(el('span', 'ex', n.text)); else if (loaded) r.append(el('span', 'add', '感想を書く'));
+    b.append(img, r); b.onclick = () => open(m); li.append(b); return li;
+  }));
+  $('empty').hidden = rows.length > 0 || !moviesOk;
+  $('empty').textContent = todo && !q ? '感想はすべて書き終わっています' : '見つかりませんでした';
+  if (movies.length) $('stats').textContent = movies.length + '本・平均 ' + (movies.reduce((a, m) => a + m.score, 0) / movies.length).toFixed(1);
+}
+
+const val = () => ({ text: $('text').value.trim(), date: $('date').value, theater: $('theater').value.trim() });
+const dirty = () => { const v = val(); return ['text', 'date', 'theater'].some(k => v[k] !== (cur.base[k] || '')); };
+
+function open(m) {
+  const n = notes.get(m.id) || {};
+  cur = { ...m, base: { text: n.text || '', date: n.date || '', theater: n.theater || '' } };
+  poster($('dp'), m); stars($('ds'), m.score);
+  $('dt').textContent = m.title; $('dl').href = 'https://filmarks.com/movies/' + encodeURIComponent(m.id);
+  for (const k of ['text', 'date', 'theater']) { $(k).value = cur.base[k]; $(k).disabled = !loaded; }
+  $('save').disabled = !loaded; $('ask').hidden = true;
+  $('msg').textContent = loaded ? '' : '感想を読み込めなかったため、今は書き込めません。';
+  const seen = [...new Set([...notes.values()].map(x => x.theater).filter(Boolean))].slice(0, 8);
+  $('chips').replaceChildren(...(loaded ? seen : []).map(t => { const b = el('button', '', t); b.type = 'button'; b.onclick = () => { $('theater').value = t; }; return b; }));
+  $('dlg').showModal(); $('dlg').scrollTop = 0;
+}
+function close() {
+  if (busy) return;
+  if (loaded && dirty()) { $('ask').hidden = false; $('dlg').scrollTop = 0; $('keep').focus(); } else $('dlg').close();
+}
+$('cancel').onclick = close;
+$('dlg').addEventListener('cancel', e => { e.preventDefault(); close(); });
+$('discard').onclick = () => $('dlg').close();
+$('keep').onclick = () => { $('ask').hidden = true; $('text').focus(); };
+$('form').onsubmit = e => {
+  e.preventDefault();
+  if (busy || !loaded) return;
+  if (!dirty()) { $('dlg').close(); return; }
+  busy = true; $('save').disabled = true; $('save').textContent = '保存中…'; $('msg').textContent = '';
+  const v = val(), id = cur.id;
+  try {
+    if (v.text || v.date || v.theater) {
+      const d = { ...v, title: cur.title, year: cur.year, updatedAt: new Date().toISOString() };
+      put(new Map(notes).set(id, d));
+    } else { const next = new Map(notes); next.delete(id); put(next); }
+    $('dlg').close(); render(); backupInfo();
+  } catch (err) {
+    $('msg').textContent = '保存できませんでした（' + (err?.name || '不明なエラー') + '）。入力内容は残っています。もう一度「保存」を押してください。';
+    $('msg').scrollIntoView({ block: 'center' });
+  } finally { busy = false; $('save').disabled = false; $('save').textContent = '保存'; }
+};
+$('q').oninput = render; $('sort').onchange = render;
+$('todo').onclick = () => { $('todo').setAttribute('aria-pressed', $('todo').getAttribute('aria-pressed') !== 'true'); render(); };
+
+(async () => {
+  try {
+    const r = await fetch('movies.json', { cache: 'no-cache' }); if (!r.ok) throw 0;
+    movies = await r.json(); moviesOk = true; render();
+  } catch { $('empty').hidden = false; $('empty').textContent = '映画の一覧を読み込めませんでした。開き直してください。'; }
+})();
+(async () => {
+  try { const d = await (await fetch('sync.json', { cache: 'no-cache' })).json(); $('synced').textContent = 'Filmarksの最終取り込み: ' + d.at; } catch {}
+})();
+if (!(navigator.standalone || matchMedia('(display-mode: standalone)').matches))
+  notice('先にホーム画面へ追加し、そのアイコンから開いて書いてください。Safariで書いた感想は、アイコンから開いたアプリには引き継がれないことがあります。');
+try { notes = read(); loaded = true; navigator.storage?.persist?.().catch(() => {}); }
+catch { notice('保存済みの感想を読み込めませんでした。上書きを防ぐため、書き込みを止めています。'); }
+backupInfo(); render();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
