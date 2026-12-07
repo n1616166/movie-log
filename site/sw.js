@@ -1,7 +1,7 @@
 // 圏外でも開けるように、最後に取れたページとポスターを残す
-const C = 'movielog-1', P = 'movielog-posters-1';
-self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(['./', 'movies.json', 'sync.json'])).then(() => self.skipWaiting())));
-self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+const C = 'movielog-2', P = 'movielog-posters-1';
+self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(['./', 'movies.json', 'sync.json', 'theaters.json', 'icon-v2-180.png'])).then(() => self.skipWaiting())));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('movielog-') && k !== C && k !== P).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== 'GET') return;
