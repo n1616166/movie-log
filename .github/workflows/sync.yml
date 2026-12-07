@@ -1,7 +1,7 @@
 name: sync-and-deploy
 on:
   schedule:
-    - cron: "17 21 * * *"   # 毎朝6:17(日本時間)ごろ
+    - cron: "17 */3 * * *"   # 3時間ごと
   workflow_dispatch:
   push:
     branches: [main]
@@ -28,8 +28,8 @@ jobs:
       - name: 変更を保存する
         if: steps.sync.outcome == 'success'
         run: |
-          # 60日動きがないと定期実行が止まるため、月曜は変更がなくても記録する
-          if ! git diff --quiet -- site/movies.json || [ "$(date -u +%u)" = 1 ]; then
+          # 60日動きがないと定期実行が止まるため、7日動きがなければ変更がなくても記録する
+          if ! git diff --quiet -- site/movies.json || [ $(( $(date +%s) - $(git log -1 --format=%ct) )) -gt 604800 ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add site/movies.json site/sync.json
